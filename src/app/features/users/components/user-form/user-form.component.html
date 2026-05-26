@@ -1,0 +1,162 @@
+<div class="form-page">
+  <div class="form-header">
+    <button mat-icon-button (click)="cancel()" [attr.aria-label]="'Cancelar y volver'">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    </button>
+    <h1>{{ isEditMode ? 'Editar usuario' : 'Crear usuario' }}</h1>
+  </div>
+
+  <mat-card class="form-card">
+    <mat-card-content>
+      <form
+        [formGroup]="form"
+        (ngSubmit)="onSubmit()"
+        novalidate
+        aria-label="{{ isEditMode ? 'Formulario de edición de usuario' : 'Formulario de creación de usuario' }}"
+      >
+        <div class="form-row">
+          <!-- Nombre -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Nombre</mat-label>
+            <input
+              matInput
+              formControlName="first_name"
+              placeholder="ej. Ana"
+              autocomplete="given-name"
+              aria-required="true"
+            />
+            @if (fieldError('first_name', 'required')) {
+              <mat-error>El nombre es obligatorio.</mat-error>
+            }
+            @if (fieldError('first_name', 'maxlength')) {
+              <mat-error>El nombre es demasiado largo (máx. 50 caracteres).</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- Apellido -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Apellido</mat-label>
+            <input
+              matInput
+              formControlName="last_name"
+              placeholder="ej. García"
+              autocomplete="family-name"
+              aria-required="true"
+            />
+            @if (fieldError('last_name', 'required')) {
+              <mat-error>El apellido es obligatorio.</mat-error>
+            }
+            @if (fieldError('last_name', 'maxlength')) {
+              <mat-error>El apellido es demasiado largo (máx. 50 caracteres).</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Nombre de usuario -->
+        <mat-form-field appearance="outline" class="form-field form-field--full">
+          <mat-label>Nombre de usuario</mat-label>
+          <input
+            matInput
+            formControlName="username"
+            placeholder="ej. anagarcia"
+            autocomplete="username"
+            aria-required="true"
+            aria-describedby="username-hint"
+          />
+          <mat-hint id="username-hint">Mínimo 3 caracteres, sin espacios.</mat-hint>
+          @if (fieldError('username', 'required')) {
+            <mat-error>El nombre de usuario es obligatorio.</mat-error>
+          }
+          @if (fieldError('username', 'minlength')) {
+            <mat-error>El nombre de usuario debe tener al menos 3 caracteres.</mat-error>
+          }
+          @if (fieldError('username', 'maxlength')) {
+            <mat-error>El nombre de usuario es demasiado largo (máx. 30 caracteres).</mat-error>
+          }
+          @if (fieldError('username', 'noSpaces')) {
+            <mat-error>El nombre de usuario no puede contener espacios.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Correo electrónico -->
+        <mat-form-field appearance="outline" class="form-field form-field--full">
+          <mat-label>Correo electrónico</mat-label>
+          <input
+            matInput
+            type="email"
+            formControlName="email"
+            placeholder="ej. ana@ejemplo.com"
+            autocomplete="email"
+            aria-required="true"
+          />
+          @if (fieldError('email', 'required')) {
+            <mat-error>El correo electrónico es obligatorio.</mat-error>
+          }
+          @if (fieldError('email', 'email')) {
+            <mat-error>Ingresa un correo electrónico válido.</mat-error>
+          }
+          @if (fieldError('email', 'maxlength')) {
+            <mat-error>El correo es demasiado largo (máx. 100 caracteres).</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="form-row">
+          <!-- Rol -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Rol</mat-label>
+            <mat-select formControlName="role" aria-required="true">
+              @for (opt of roleOptions; track opt.value) {
+                <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+              }
+            </mat-select>
+            @if (fieldError('role', 'required')) {
+              <mat-error>El rol es obligatorio.</mat-error>
+            }
+            @if (fieldError('role', 'invalidRole')) {
+              <mat-error>El rol debe ser Administrador, Usuario o Invitado.</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- Toggle de estado -->
+          <div class="toggle-field">
+            <label class="toggle-label" for="active-toggle">Estado</label>
+            <mat-slide-toggle
+              id="active-toggle"
+              formControlName="active"
+              color="primary"
+              aria-label="El usuario está activo"
+            >
+              {{ form.get('active')?.value ? 'Activo' : 'Inactivo' }}
+            </mat-slide-toggle>
+          </div>
+        </div>
+
+        <!-- Acciones del formulario -->
+        <div class="form-actions">
+          <button
+            mat-button
+            type="button"
+            (click)="cancel()"
+            [disabled]="store.loading()"
+          >
+            Cancelar
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="submit"
+            [disabled]="store.loading()"
+            aria-label="{{ isEditMode ? 'Guardar cambios' : 'Crear usuario' }}"
+          >
+            @if (store.loading()) {
+              <mat-spinner diameter="20" />
+            } @else {
+              <mat-icon aria-hidden="true">{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+            }
+            {{ store.loading() ? '' : (isEditMode ? 'Guardar cambios' : 'Crear usuario') }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
