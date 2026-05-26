@@ -1,0 +1,36 @@
+.app-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: inherit;
+  font-weight: 600;
+  font-size: 1.1rem;
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.8);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+}
+
+.brand-text {
+  @media (max-width: 400px) {
+    display: none;
+  }
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.app-content {
+  min-height: calc(100vh - 64px);
+}
