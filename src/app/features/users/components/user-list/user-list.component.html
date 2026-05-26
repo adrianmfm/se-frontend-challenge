@@ -1,0 +1,226 @@
+<div class="users-page">
+  <!-- Encabezado de página -->
+  <div class="page-header">
+    <div class="page-title">
+      <h1>Usuarios</h1>
+      <span class="total-badge" aria-live="polite" aria-atomic="true">
+        {{ store.total() }} total
+      </span>
+    </div>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="createUser()"
+      aria-label="Crear nuevo usuario"
+    >
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Nuevo usuario
+    </button>
+  </div>
+
+  <!-- Filtros -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-row">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Buscar usuarios</mat-label>
+          <input
+            matInput
+            [formControl]="searchControl"
+            placeholder="Nombre, usuario o correo…"
+            aria-label="Buscar usuarios"
+          />
+          <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="role-field">
+          <mat-label>Rol</mat-label>
+          <mat-select [formControl]="roleControl" aria-label="Filtrar por rol">
+            @for (opt of roleOptions; track opt.value) {
+              <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="active-field">
+          <mat-label>Estado</mat-label>
+          <mat-select [formControl]="activeControl" aria-label="Filtrar por estado">
+            <mat-option [value]="null">Todos</mat-option>
+            <mat-option [value]="true">Activo</mat-option>
+            <mat-option [value]="false">Inactivo</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        @if (hasActiveFilters) {
+          <button
+            mat-stroked-button
+            (click)="clearFilters()"
+            class="clear-btn"
+            aria-label="Limpiar todos los filtros"
+          >
+            <mat-icon aria-hidden="true">clear</mat-icon>
+            Limpiar
+          </button>
+        }
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Área de contenido -->
+  @if (store.loading()) {
+    <mat-card class="content-card">
+      <app-skeleton-loader [rowCount]="store.pageSize()" [showActions]="true" />
+    </mat-card>
+  } @else if (store.hasError()) {
+    <app-error-state
+      [message]="store.error()!"
+      (retry)="store.loadUsers()"
+    />
+  } @else if (store.isEmpty()) {
+    <app-empty-state
+      icon="people_outline"
+      title="No se encontraron usuarios"
+      [message]="hasActiveFilters ? 'Intenta ajustar la búsqueda o los filtros.' : 'Crea el primer usuario para comenzar.'"
+      [actionLabel]="hasActiveFilters ? 'Limpiar filtros' : 'Crear usuario'"
+      (action)="hasActiveFilters ? clearFilters() : createUser()"
+    />
+  } @else {
+    <mat-card class="content-card">
+      <div class="table-container" role="region" aria-label="Tabla de usuarios">
+        <table
+          mat-table
+          [dataSource]="store.users()"
+          class="users-table"
+          aria-label="Lista de usuarios"
+        >
+          <!-- Columna avatar -->
+          <ng-container matColumnDef="avatar">
+            <th mat-header-cell *matHeaderCellDef class="avatar-col" scope="col"></th>
+            <td mat-cell *matCellDef="let user" class="avatar-col">
+              @if (user.image) {
+                <img
+                  [src]="user.image"
+                  [alt]="user.first_name + ' ' + user.last_name"
+                  class="user-avatar"
+                  loading="lazy"
+                />
+              } @else {
+                <div class="user-initials" [attr.aria-label]="'Avatar de ' + user.first_name">
+                  {{ getInitials(user) }}
+                </div>
+              }
+            </td>
+          </ng-container>
+
+          <!-- Columna nombre -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef scope="col">Nombre</th>
+            <td mat-cell *matCellDef="let user">
+              <button
+                class="name-link"
+                (click)="viewUser(user)"
+                [attr.aria-label]="'Ver a ' + user.first_name + ' ' + user.last_name"
+              >
+                {{ user.first_name }} {{ user.last_name }}
+              </button>
+            </td>
+          </ng-container>
+
+          <!-- Columna usuario -->
+          <ng-container matColumnDef="username">
+            <th mat-header-cell *matHeaderCellDef scope="col">Usuario</th>
+            <td mat-cell *matCellDef="let user" class="text-muted">&#64;{{ user.username }}</td>
+          </ng-container>
+
+          <!-- Columna correo -->
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef scope="col">Correo</th>
+            <td mat-cell *matCellDef="let user" class="email-cell">
+              <a [href]="'mailto:' + user.email" class="email-link">{{ user.email }}</a>
+            </td>
+          </ng-container>
+
+          <!-- Columna rol -->
+          <ng-container matColumnDef="role">
+            <th mat-header-cell *matHeaderCellDef scope="col">Rol</th>
+            <td mat-cell *matCellDef="let user">
+              <span class="role-chip role-chip--{{ user.role }}">{{ getRoleLabel(user.role) }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Columna estado -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef scope="col">Estado</th>
+            <td mat-cell *matCellDef="let user">
+              <span
+                class="status-chip"
+                [class.status-chip--active]="user.active"
+                [class.status-chip--inactive]="!user.active"
+              >
+                {{ user.active ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Columna acciones -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef scope="col" class="actions-col">Acciones</th>
+            <td mat-cell *matCellDef="let user" class="actions-col">
+              <button
+                mat-icon-button
+                (click)="viewUser(user)"
+                [matTooltip]="'Ver a ' + user.first_name"
+                aria-label="Ver usuario"
+              >
+                <mat-icon aria-hidden="true">visibility</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                (click)="editUser(user)"
+                [matTooltip]="'Editar a ' + user.first_name"
+                aria-label="Editar usuario"
+              >
+                <mat-icon aria-hidden="true">edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                [matMenuTriggerFor]="menu"
+                [attr.aria-label]="'Más opciones para ' + user.first_name"
+              >
+                <mat-icon aria-hidden="true">more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="toggleActive(user)">
+                  <mat-icon aria-hidden="true">{{ user.active ? 'block' : 'check_circle' }}</mat-icon>
+                  <span>{{ user.active ? 'Desactivar' : 'Activar' }}</span>
+                </button>
+                <button mat-menu-item (click)="deleteUser(user)" class="delete-option">
+                  <mat-icon aria-hidden="true">delete</mat-icon>
+                  <span>Eliminar</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns;"
+            class="user-row"
+            [class.user-row--inactive]="!row.active"
+          ></tr>
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="store.total()"
+        [pageSize]="store.pageSize()"
+        [pageIndex]="store.page()"
+        [pageSizeOptions]="[5, 10, 25, 50]"
+        (page)="onPageChange($event)"
+        showFirstLastButtons
+        aria-label="Paginación de usuarios"
+      />
+    </mat-card>
+  }
+</div>

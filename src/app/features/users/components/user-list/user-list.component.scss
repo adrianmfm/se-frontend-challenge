@@ -1,0 +1,170 @@
+.users-page {
+  padding: 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 600;
+  }
+}
+
+// .total-badge and .role-chip / .status-chip come from global styles.scss
+
+.filters-card {
+  margin-bottom: 16px;
+
+  mat-card-content {
+    padding-top: 16px !important;
+  }
+}
+
+.filters-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.search-field {
+  flex: 1;
+  min-width: 200px;
+}
+
+.role-field {
+  width: 160px;
+  min-width: 140px;
+}
+
+.active-field {
+  width: 140px;
+  min-width: 120px;
+}
+
+.clear-btn {
+  margin-top: 4px;
+  height: 56px;
+}
+
+.content-card {
+  overflow: hidden;
+}
+
+.table-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.users-table {
+  width: 100%;
+  min-width: 700px;
+}
+
+.avatar-col {
+  width: 56px;
+  padding-right: 0 !important;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user-initials {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--app-primary, #1976d2);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.name-link {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--app-text-link, #1565c0);
+  text-align: left;
+  font-size: inherit;
+  font-family: inherit;
+
+  &:hover { text-decoration: underline; }
+
+  &:focus-visible {
+    outline: 2px solid var(--app-primary, #1976d2);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+.text-muted {
+  color: var(--app-text-secondary);
+}
+
+.email-cell {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.email-link {
+  color: var(--app-text-secondary);
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+.actions-col {
+  width: 140px;
+  text-align: right;
+}
+
+.user-row {
+  transition: background 0.15s;
+
+  &:hover { background: var(--app-hover-overlay); }
+
+  &--inactive { opacity: 0.6; }
+}
+
+.delete-option {
+  color: #e53935;
+  mat-icon { color: #e53935; }
+}
+
+@media (max-width: 768px) {
+  .users-page { padding: 16px; }
+
+  .role-field,
+  .active-field { width: 140px; }
+}
+
+@media (max-width: 600px) {
+  .users-table { min-width: 500px; }
+  .email-cell { display: none; }
+}
