@@ -1,0 +1,108 @@
+<div class="detail-page">
+  <div class="detail-header">
+    <button mat-icon-button (click)="goBack()" aria-label="Volver a la lista">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    </button>
+    <h1>Detalles del usuario</h1>
+  </div>
+
+  @if (store.loading()) {
+    <div class="loading-container" role="status" aria-label="Cargando detalles del usuario">
+      <mat-spinner diameter="48" />
+    </div>
+  } @else if (store.hasError()) {
+    <app-error-state [message]="store.error()!" (retry)="ngOnInit()" />
+  } @else if (store.selectedUser(); as user) {
+    <div class="detail-content">
+      <!-- Tarjeta de perfil -->
+      <mat-card class="profile-card">
+        <mat-card-content>
+          <div class="profile-header">
+            @if (user.image) {
+              <img
+                [src]="user.image"
+                [alt]="user.first_name + ' ' + user.last_name"
+                class="profile-avatar"
+              />
+            } @else {
+              <div class="profile-initials" aria-hidden="true">{{ getInitials() }}</div>
+            }
+            <div class="profile-info">
+              <h2>{{ user.first_name }} {{ user.last_name }}</h2>
+              <p class="profile-username">&#64;{{ user.username }}</p>
+              <div class="profile-badges">
+                <span class="role-chip role-chip--{{ user.role }}">{{ getRoleLabel(user.role) }}</span>
+                <span
+                  class="status-chip"
+                  [class.status-chip--active]="user.active"
+                  [class.status-chip--inactive]="!user.active"
+                >
+                  {{ user.active ? 'Activo' : 'Inactivo' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <mat-divider class="section-divider" />
+
+          <dl class="detail-fields">
+            <div class="field-row">
+              <dt>
+                <mat-icon aria-hidden="true">email</mat-icon>
+                Correo
+              </dt>
+              <dd>
+                <a [href]="'mailto:' + user.email">{{ user.email }}</a>
+              </dd>
+            </div>
+
+            <div class="field-row">
+              <dt>
+                <mat-icon aria-hidden="true">badge</mat-icon>
+                ID de usuario
+              </dt>
+              <dd>{{ user.id }}</dd>
+            </div>
+
+            <div class="field-row">
+              <dt>
+                <mat-icon aria-hidden="true">calendar_today</mat-icon>
+                Creado
+              </dt>
+              <dd>{{ user.created_at | date: 'medium' }}</dd>
+            </div>
+
+            <div class="field-row">
+              <dt>
+                <mat-icon aria-hidden="true">update</mat-icon>
+                Última actualización
+              </dt>
+              <dd>{{ user.updated_at | date: 'medium' }}</dd>
+            </div>
+          </dl>
+        </mat-card-content>
+
+        <mat-card-actions class="card-actions">
+          <button mat-raised-button color="primary" (click)="editUser()" aria-label="Editar usuario">
+            <mat-icon aria-hidden="true">edit</mat-icon>
+            Editar
+          </button>
+          <button
+            mat-stroked-button
+            [color]="user.active ? 'warn' : 'primary'"
+            (click)="toggleActive()"
+          >
+            <mat-icon aria-hidden="true">{{ user.active ? 'block' : 'check_circle' }}</mat-icon>
+            {{ user.active ? 'Desactivar' : 'Activar' }}
+          </button>
+          <button mat-stroked-button color="warn" (click)="deleteUser()">
+            <mat-icon aria-hidden="true">delete</mat-icon>
+            Eliminar
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  } @else {
+    <p class="not-found">Usuario no encontrado.</p>
+  }
+</div>
