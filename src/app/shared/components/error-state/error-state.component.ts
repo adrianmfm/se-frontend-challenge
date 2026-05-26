@@ -1,0 +1,51 @@
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+
+@Component({
+  selector: 'app-error-state',
+  standalone: true,
+  imports: [MatButtonModule, MatIconModule],
+  template: `
+    <div class="error-state" role="alert">
+      <mat-icon class="error-icon" aria-hidden="true">error_outline</mat-icon>
+      <h3 class="error-title">Algo salió mal</h3>
+      <p class="error-message">{{ message }}</p>
+      <button mat-raised-button color="primary" (click)="retry.emit()" aria-label="Reintentar carga">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Reintentar
+      </button>
+    </div>
+  `,
+  styles: [`
+    .error-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 24px;
+      text-align: center;
+      gap: 16px;
+    }
+    .error-icon {
+      font-size: 64px;
+      width: 64px;
+      height: 64px;
+      color: #f44336;
+    }
+    .error-title {
+      font-size: 1.25rem;
+      font-weight: 500;
+      margin: 0;
+    }
+    .error-message {
+      color: var(--app-text-secondary);
+      max-width: 400px;
+      margin: 0;
+    }
+  `],
+})
+export class ErrorStateComponent {
+  @Input() message = 'Ocurrió un error inesperado. Por favor, inténtalo de nuevo.';
+  @Output() retry = new EventEmitter<void>();
+}
