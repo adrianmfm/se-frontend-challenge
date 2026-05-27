@@ -1,0 +1,21 @@
+<mat-toolbar color="primary" class="app-toolbar" role="banner">
+  <a routerLink="/users" class="app-brand" aria-label="Inicio de gestión de usuarios">
+    <mat-icon aria-hidden="true">manage_accounts</mat-icon>
+    <span class="brand-text">UserHub</span>
+  </a>
+
+  <span class="toolbar-spacer"></span>
+
+  <button
+    mat-icon-button
+    (click)="toggleDarkMode()"
+    [matTooltip]="isDarkMode() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+    [attr.aria-label]="isDarkMode() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+  >
+    <mat-icon aria-hidden="true">{{ isDarkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
+</mat-toolbar>
+
+<main class="app-content" id="main-content">
+  <router-outlet />
+</main>

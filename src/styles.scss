@@ -1,0 +1,210 @@
+@use '@angular/material' as mat;
+
+// ── Theme definition ────────────────────────────────────────────────────────
+$light-theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$azure-palette,
+    tertiary: mat.$rose-palette,
+  ),
+  typography: (
+    brand-family: 'Roboto, sans-serif',
+  ),
+  density: (scale: 0),
+));
+
+$dark-theme: mat.define-theme((
+  color: (
+    theme-type: dark,
+    primary: mat.$azure-palette,
+    tertiary: mat.$rose-palette,
+  ),
+));
+
+// ── Base reset & typography ──────────────────────────────────────────────────
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+// ── Design tokens (CSS custom properties) ────────────────────────────────────
+// Applying them here means every component can use them without :host-context hacks.
+:root {
+  @include mat.core();
+  @include mat.all-component-themes($light-theme);
+
+  --app-primary: #1976d2;
+
+  // Text
+  --app-text-primary:    rgba(0, 0, 0, 0.87);
+  --app-text-secondary:  rgba(0, 0, 0, 0.60);
+  --app-text-disabled:   rgba(0, 0, 0, 0.38);
+  --app-text-link:       #1565c0;
+
+  // Surfaces & borders
+  --app-surface:         #ffffff;
+  --app-surface-variant: #f5f5f5;
+  --app-border-subtle:   rgba(0, 0, 0, 0.08);
+  --app-hover-overlay:   rgba(0, 0, 0, 0.04);
+
+  // Role chips – light
+  --chip-admin-bg:    #e3f2fd;
+  --chip-admin-color: #1565c0;
+  --chip-user-bg:     #e8f5e9;
+  --chip-user-color:  #2e7d32;
+  --chip-guest-bg:    #fce4ec;
+  --chip-guest-color: #c62828;
+
+  // Status chips – light
+  --chip-active-bg:      #e8f5e9;
+  --chip-active-color:   #2e7d32;
+  --chip-inactive-bg:    #f5f5f5;
+  --chip-inactive-color: rgba(0, 0, 0, 0.50);
+
+  color-scheme: light;
+}
+
+// ── Dark theme overrides ──────────────────────────────────────────────────────
+.dark-theme {
+  @include mat.all-component-themes($dark-theme);
+
+  --app-primary: #90caf9;
+
+  // Text
+  --app-text-primary:    rgba(255, 255, 255, 0.87);
+  --app-text-secondary:  rgba(255, 255, 255, 0.60);
+  --app-text-disabled:   rgba(255, 255, 255, 0.38);
+  --app-text-link:       #90caf9;
+
+  // Surfaces & borders
+  --app-surface:         #1e1e1e;
+  --app-surface-variant: #2a2a2a;
+  --app-border-subtle:   rgba(255, 255, 255, 0.10);
+  --app-hover-overlay:   rgba(255, 255, 255, 0.06);
+
+  // Role chips – dark
+  --chip-admin-bg:    #0d1b2e;
+  --chip-admin-color: #90caf9;
+  --chip-user-bg:     #0d2010;
+  --chip-user-color:  #a5d6a7;
+  --chip-guest-bg:    #2e0d12;
+  --chip-guest-color: #ef9a9a;
+
+  // Status chips – dark
+  --chip-active-bg:      #0d2010;
+  --chip-active-color:   #a5d6a7;
+  --chip-inactive-bg:    #2a2a2a;
+  --chip-inactive-color: rgba(255, 255, 255, 0.40);
+
+  background-color: #121212;
+  color: var(--app-text-primary);
+  color-scheme: dark;
+
+  // ── Component-level text overrides ──────────────────────────────────────────
+  // Angular's ViewEncapsulation.Emulated adds [_ngcontent] to component selectors,
+  // making them more specific than global selectors. !important is the reliable
+  // escape hatch here — we use it only for color properties in dark mode.
+  .toggle-label,
+  .text-muted,
+  .profile-username,
+  .empty-message,
+  .error-message,
+  .not-found {
+    color: var(--app-text-secondary) !important;
+  }
+
+  .field-row dt {
+    color: var(--app-text-secondary) !important;
+  }
+
+  .field-row {
+    border-bottom-color: var(--app-border-subtle) !important;
+  }
+
+  .skeleton-row {
+    border-bottom-color: var(--app-border-subtle) !important;
+  }
+
+  .name-link,
+  .field-row dd a {
+    color: var(--app-text-link) !important;
+  }
+
+  .email-link {
+    color: var(--app-text-secondary) !important;
+  }
+
+  .user-row:hover {
+    background: var(--app-hover-overlay) !important;
+  }
+}
+
+// ── Shared chip classes (used in list & detail) ───────────────────────────────
+.role-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+
+  &--admin { background: var(--chip-admin-bg); color: var(--chip-admin-color); }
+  &--user  { background: var(--chip-user-bg);  color: var(--chip-user-color);  }
+  &--guest { background: var(--chip-guest-bg); color: var(--chip-guest-color); }
+}
+
+.status-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &--active   { background: var(--chip-active-bg);   color: var(--chip-active-color);   }
+  &--inactive { background: var(--chip-inactive-bg); color: var(--chip-inactive-color); }
+}
+
+.total-badge {
+  background: var(--app-border-subtle);
+  color: var(--app-text-primary);
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+// ── Toast panel classes ──────────────────────────────────────────────────────
+.success-snackbar {
+  --mdc-snackbar-container-color: #2e7d32;
+  --mdc-snackbar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: rgba(255,255,255,0.8);
+}
+
+.error-snackbar {
+  --mdc-snackbar-container-color: #c62828;
+  --mdc-snackbar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: rgba(255,255,255,0.8);
+}
+
+.info-snackbar {
+  --mdc-snackbar-container-color: #1565c0;
+  --mdc-snackbar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: rgba(255,255,255,0.8);
+}
+
+// ── Focus ring (WCAG 2.1 AA) ─────────────────────────────────────────────────
+:focus-visible {
+  outline: 3px solid var(--app-primary);
+  outline-offset: 2px;
+}
+
+// ── Scrollbar ───────────────────────────────────────────────────────────────
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--app-border-subtle); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--app-text-disabled); }
