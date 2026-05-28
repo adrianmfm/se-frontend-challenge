@@ -5,11 +5,16 @@ import { catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { LoggerService } from '../services/logger.service';
 
+/** Prefijos que no deben redirigirse a la API (assets estáticos, i18n, etc.) */
+const PASSTHROUGH_PREFIXES = ['/i18n/', '/assets/'];
+
 export const apiInterceptor: HttpInterceptorFn = (req, next) => {
   const logger = inject(LoggerService);
 
-  // 1. Añadir base URL a rutas relativas
-  let apiReq = req.url.startsWith('http')
+  // 1. Añadir base URL solo a rutas de API (no a assets estáticos ni i18n)
+  const isPassthrough = req.url.startsWith('http') ||
+    PASSTHROUGH_PREFIXES.some(p => req.url.startsWith(p));
+  let apiReq = isPassthrough
     ? req
     : req.clone({ url: `${environment.apiBaseUrl}${req.url}` });
 

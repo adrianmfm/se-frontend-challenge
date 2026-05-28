@@ -11,10 +11,9 @@ export class LanguageService {
   readonly currentLang = signal<Lang>('es');
 
   constructor() {
+    // El idioma inicial ya fue cargado por APP_INITIALIZER; solo sincronizamos el signal.
     const saved = localStorage.getItem(LANG_KEY) as Lang | null;
-    const lang: Lang = saved === 'en' ? 'en' : 'es';
-    this.currentLang.set(lang);
-    this.translate.use(lang);
+    this.currentLang.set(saved === 'en' ? 'en' : 'es');
   }
 
   toggle(): void {
