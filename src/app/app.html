@@ -1,5 +1,5 @@
 <mat-toolbar color="primary" class="app-toolbar" role="banner">
-  <a routerLink="/users" class="app-brand" aria-label="Inicio de gestión de usuarios">
+  <a routerLink="/users" class="app-brand" [attr.aria-label]="'NAV.HOME_ARIA' | translate">
     <mat-icon aria-hidden="true">manage_accounts</mat-icon>
     <span class="brand-text">UserHub</span>
   </a>
@@ -7,10 +7,20 @@
   <span class="toolbar-spacer"></span>
 
   <button
+    mat-button
+    (click)="langService.toggle()"
+    [matTooltip]="'NAV.SWITCH_LANG' | translate"
+    [attr.aria-label]="'NAV.SWITCH_LANG' | translate"
+    class="lang-btn"
+  >
+    {{ langService.currentLang() === 'es' ? 'EN' : 'ES' }}
+  </button>
+
+  <button
     mat-icon-button
     (click)="toggleDarkMode()"
-    [matTooltip]="isDarkMode() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
-    [attr.aria-label]="isDarkMode() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+    [matTooltip]="(isDarkMode() ? 'NAV.LIGHT_MODE' : 'NAV.DARK_MODE') | translate"
+    [attr.aria-label]="(isDarkMode() ? 'NAV.LIGHT_MODE' : 'NAV.DARK_MODE') | translate"
   >
     <mat-icon aria-hidden="true">{{ isDarkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
   </button>

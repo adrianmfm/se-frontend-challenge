@@ -9,6 +9,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DatePipe } from '@angular/common';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { ErrorStateComponent } from '../../../../shared/components/error-state/error-state.component';
 import { ToastService } from '../../../../shared/services/toast.service';
@@ -30,6 +31,7 @@ import {
     MatDividerModule,
     MatProgressSpinnerModule,
     ErrorStateComponent,
+    TranslateModule,
   ],
   templateUrl: './user-detail.component.html',
   styleUrls: ['./user-detail.component.scss'],
@@ -40,12 +42,7 @@ export class UserDetailComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);
-
-  private readonly roleLabels: Record<string, string> = {
-    admin: 'Administrador',
-    user: 'Usuario',
-    guest: 'Invitado',
-  };
+  private readonly translate = inject(TranslateService);
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -66,17 +63,19 @@ export class UserDetailComponent implements OnInit, OnDestroy {
   }
 
   getRoleLabel(role: string): string {
-    return this.roleLabels[role] ?? role;
+    return this.translate.instant('ROLES.' + role.toUpperCase());
   }
 
   toggleActive(): void {
     const user = this.store.selectedUser();
     if (!user) return;
 
+    const name = `${user.first_name} ${user.last_name}`;
     const dialogData: ConfirmDialogData = {
-      title: `${user.active ? 'Desactivar' : 'Activar'} usuario`,
-      message: `¿Estás seguro de que quieres ${user.active ? 'desactivar' : 'activar'} a ${user.first_name} ${user.last_name}?`,
-      confirmLabel: user.active ? 'Desactivar' : 'Activar',
+      title: this.translate.instant(user.active ? 'DIALOG.DEACTIVATE_TITLE' : 'DIALOG.ACTIVATE_TITLE'),
+      message: this.translate.instant(user.active ? 'DIALOG.DEACTIVATE_MSG' : 'DIALOG.ACTIVATE_MSG', { name }),
+      confirmLabel: this.translate.instant(user.active ? 'DIALOG.DEACTIVATE_CONFIRM' : 'DIALOG.ACTIVATE_CONFIRM'),
+      cancelLabel: this.translate.instant('DIALOG.CANCEL'),
       danger: user.active,
     };
 
@@ -89,7 +88,9 @@ export class UserDetailComponent implements OnInit, OnDestroy {
       .subscribe(confirmed => {
         if (!confirmed) return;
         this.store.updateUser(user.id, { active: !user.active }, updated => {
-          this.toast.success(`Usuario ${updated.active ? 'activado' : 'desactivado'}.`);
+          this.toast.success(
+            this.translate.instant(updated.active ? 'TOAST.ACTIVATED' : 'TOAST.DEACTIVATED'),
+          );
         });
       });
   }
@@ -98,10 +99,12 @@ export class UserDetailComponent implements OnInit, OnDestroy {
     const user = this.store.selectedUser();
     if (!user) return;
 
+    const name = `${user.first_name} ${user.last_name}`;
     const dialogData: ConfirmDialogData = {
-      title: 'Eliminar usuario',
-      message: `¿Eliminar permanentemente a ${user.first_name} ${user.last_name}? Esta acción no se puede deshacer.`,
-      confirmLabel: 'Eliminar',
+      title: this.translate.instant('DIALOG.DELETE_TITLE'),
+      message: this.translate.instant('DIALOG.DELETE_MSG', { name }),
+      confirmLabel: this.translate.instant('DIALOG.DELETE_CONFIRM'),
+      cancelLabel: this.translate.instant('DIALOG.CANCEL'),
       danger: true,
     };
 
@@ -114,7 +117,7 @@ export class UserDetailComponent implements OnInit, OnDestroy {
       .subscribe(confirmed => {
         if (!confirmed) return;
         this.store.deleteUser(user.id, () => {
-          this.toast.success('Usuario eliminado.');
+          this.toast.success(this.translate.instant('TOAST.DELETED'));
           this.router.navigate(['/users']);
         });
       });

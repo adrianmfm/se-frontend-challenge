@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { EMPTY } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
+import { TranslateService } from '@ngx-translate/core';
 import { LoggerService } from '../../../core/services/logger.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import {
@@ -54,6 +55,7 @@ export class UserStoreService {
     private readonly userApi: UserApiService,
     private readonly logger: LoggerService,
     private readonly toast: ToastService,
+    private readonly translate: TranslateService,
   ) {}
 
   // ── Acciones de consulta ───────────────────────────────────────────────────
@@ -77,7 +79,7 @@ export class UserStoreService {
       .pipe(
         catchError(err => {
           this.logger.error('loadUsers failed', err);
-          this._error.set(err.message ?? 'Error al cargar usuarios');
+          this._error.set(err.message ?? this.translate.instant('ERROR.LOAD_USERS'));
           return EMPTY;
         }),
         finalize(() => this._loading.set(false)),
@@ -93,7 +95,7 @@ export class UserStoreService {
     if (id < 0) {
       const local = this._localCreated().find(u => u.id === id);
       if (local) this._selectedUser.set(local);
-      else this._error.set('Usuario no encontrado.');
+      else this._error.set(this.translate.instant('ERROR.NOT_FOUND_LOCAL'));
       return;
     }
 
@@ -105,7 +107,7 @@ export class UserStoreService {
       .pipe(
         catchError(err => {
           this.logger.error('loadUserById failed', { id, err });
-          this._error.set(err.message ?? 'Error al cargar el usuario');
+          this._error.set(err.message ?? this.translate.instant('ERROR.LOAD_USER'));
           return EMPTY;
         }),
         finalize(() => this._loading.set(false)),
@@ -167,7 +169,7 @@ export class UserStoreService {
       .pipe(
         catchError(err => {
           this._error.set(err.message);
-          this.toast.error(err.message ?? 'Error al crear el usuario.');
+          this.toast.error(err.message ?? this.translate.instant('ERROR.CREATE'));
           return EMPTY;
         }),
         finalize(() => this._loading.set(false)),
@@ -195,7 +197,7 @@ export class UserStoreService {
       .pipe(
         catchError(err => {
           this._error.set(err.message);
-          this.toast.error(err.message ?? 'Error al actualizar el usuario.');
+          this.toast.error(err.message ?? this.translate.instant('ERROR.UPDATE'));
           return EMPTY;
         }),
         finalize(() => this._loading.set(false)),
@@ -223,7 +225,7 @@ export class UserStoreService {
       .pipe(
         catchError(err => {
           this._error.set(err.message);
-          this.toast.error(err.message ?? 'Error al eliminar el usuario.');
+          this.toast.error(err.message ?? this.translate.instant('ERROR.DELETE'));
           return EMPTY;
         }),
         finalize(() => this._loading.set(false)),

@@ -16,6 +16,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { ToastService } from '../../../../shared/services/toast.service';
 import { CreateUserDto, UserRole } from '../../models/user.model';
@@ -46,6 +47,7 @@ function validRole(control: AbstractControl): ValidationErrors | null {
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    TranslateModule,
   ],
   templateUrl: './user-form.component.html',
   styleUrls: ['./user-form.component.scss'],
@@ -56,15 +58,18 @@ export class UserFormComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly translate = inject(TranslateService);
 
   isEditMode = false;
   userId: number | null = null;
 
-  readonly roleOptions: { label: string; value: UserRole }[] = [
-    { label: 'Administrador', value: 'admin' },
-    { label: 'Usuario', value: 'user' },
-    { label: 'Invitado', value: 'guest' },
-  ];
+  get roleOptions(): { label: string; value: UserRole }[] {
+    return [
+      { label: this.translate.instant('ROLES.ADMIN'), value: 'admin' },
+      { label: this.translate.instant('ROLES.USER'),  value: 'user' },
+      { label: this.translate.instant('ROLES.GUEST'), value: 'guest' },
+    ];
+  }
 
   form = this.fb.nonNullable.group({
     first_name: ['', [Validators.required, Validators.maxLength(50)]],
@@ -117,12 +122,16 @@ export class UserFormComponent implements OnInit, OnDestroy {
 
     if (this.isEditMode && this.userId !== null) {
       this.store.updateUser(this.userId, dto, user => {
-        this.toast.success(`${user.first_name} ${user.last_name} actualizado correctamente.`);
+        this.toast.success(
+          this.translate.instant('TOAST.UPDATED', { name: `${user.first_name} ${user.last_name}` }),
+        );
         this.router.navigate(['/users', this.userId]);
       });
     } else {
       this.store.createUser(dto, user => {
-        this.toast.success(`${user.first_name} ${user.last_name} creado correctamente.`);
+        this.toast.success(
+          this.translate.instant('TOAST.CREATED', { name: `${user.first_name} ${user.last_name}` }),
+        );
         this.router.navigate(['/users']);
       });
     }

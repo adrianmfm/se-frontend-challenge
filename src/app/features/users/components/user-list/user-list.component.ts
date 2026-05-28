@@ -16,6 +16,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '../../../../shared/components/error-state/error-state.component';
@@ -48,6 +49,7 @@ import { UserStoreService } from '../../services/user-store.service';
     SkeletonLoaderComponent,
     EmptyStateComponent,
     ErrorStateComponent,
+    TranslateModule,
   ],
   templateUrl: './user-list.component.html',
   styleUrls: ['./user-list.component.scss'],
@@ -57,21 +59,19 @@ export class UserListComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);
+  private readonly translate = inject(TranslateService);
   private readonly destroy$ = new Subject<void>();
 
   readonly displayedColumns = ['avatar', 'name', 'username', 'email', 'role', 'status', 'actions'];
-  readonly roleOptions: { label: string; value: UserRole | '' }[] = [
-    { label: 'Todos los roles', value: '' },
-    { label: 'Administrador', value: 'admin' },
-    { label: 'Usuario', value: 'user' },
-    { label: 'Invitado', value: 'guest' },
-  ];
 
-  private readonly roleLabels: Record<string, string> = {
-    admin: 'Administrador',
-    user: 'Usuario',
-    guest: 'Invitado',
-  };
+  get roleOptions(): { label: string; value: UserRole | '' }[] {
+    return [
+      { label: this.translate.instant('ROLES.ALL'),   value: '' },
+      { label: this.translate.instant('ROLES.ADMIN'), value: 'admin' },
+      { label: this.translate.instant('ROLES.USER'),  value: 'user' },
+      { label: this.translate.instant('ROLES.GUEST'), value: 'guest' },
+    ];
+  }
 
   readonly searchControl = new FormControl('', { nonNullable: true });
   readonly roleControl = new FormControl<UserRole | ''>('', { nonNullable: true });
@@ -125,14 +125,16 @@ export class UserListComponent implements OnInit, OnDestroy {
   }
 
   getRoleLabel(role: string): string {
-    return this.roleLabels[role] ?? role;
+    return this.translate.instant('ROLES.' + role.toUpperCase());
   }
 
   toggleActive(user: User): void {
+    const name = `${user.first_name} ${user.last_name}`;
     const dialogData: ConfirmDialogData = {
-      title: `${user.active ? 'Desactivar' : 'Activar'} usuario`,
-      message: `¿Estás seguro de que quieres ${user.active ? 'desactivar' : 'activar'} a ${user.first_name} ${user.last_name}?`,
-      confirmLabel: user.active ? 'Desactivar' : 'Activar',
+      title: this.translate.instant(user.active ? 'DIALOG.DEACTIVATE_TITLE' : 'DIALOG.ACTIVATE_TITLE'),
+      message: this.translate.instant(user.active ? 'DIALOG.DEACTIVATE_MSG' : 'DIALOG.ACTIVATE_MSG', { name }),
+      confirmLabel: this.translate.instant(user.active ? 'DIALOG.DEACTIVATE_CONFIRM' : 'DIALOG.ACTIVATE_CONFIRM'),
+      cancelLabel: this.translate.instant('DIALOG.CANCEL'),
       danger: user.active,
     };
 
@@ -146,17 +148,19 @@ export class UserListComponent implements OnInit, OnDestroy {
         if (!confirmed) return;
         this.store.updateUser(user.id, { active: !user.active }, updated => {
           this.toast.success(
-            `Usuario ${updated.active ? 'activado' : 'desactivado'} correctamente.`,
+            this.translate.instant(updated.active ? 'TOAST.ACTIVATED' : 'TOAST.DEACTIVATED'),
           );
         });
       });
   }
 
   deleteUser(user: User): void {
+    const name = `${user.first_name} ${user.last_name}`;
     const dialogData: ConfirmDialogData = {
-      title: 'Eliminar usuario',
-      message: `¿Estás seguro de que quieres eliminar permanentemente a ${user.first_name} ${user.last_name}? Esta acción no se puede deshacer.`,
-      confirmLabel: 'Eliminar',
+      title: this.translate.instant('DIALOG.DELETE_TITLE'),
+      message: this.translate.instant('DIALOG.DELETE_MSG', { name }),
+      confirmLabel: this.translate.instant('DIALOG.DELETE_CONFIRM'),
+      cancelLabel: this.translate.instant('DIALOG.CANCEL'),
       danger: true,
     };
 
@@ -169,7 +173,7 @@ export class UserListComponent implements OnInit, OnDestroy {
       .subscribe(confirmed => {
         if (!confirmed) return;
         this.store.deleteUser(user.id, () => {
-          this.toast.success('Usuario eliminado correctamente.');
+          this.toast.success(this.translate.instant('TOAST.DELETED'));
         });
       });
   }
