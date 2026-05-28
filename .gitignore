@@ -46,5 +46,6 @@ storybook-static
 /test-results
 /playwright-report
 
-# Generated docs script output (keep the PDF itself)
+# Generated docs
 /documentation.json
+/docs/
