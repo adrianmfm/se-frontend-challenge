@@ -218,33 +218,84 @@ export class UserStoreService {
       });
   }
 
+  /**
+   * Elimina un usuario de forma optimista:
+   * lo quita de la UI de inmediato y revierte si la API falla.
+   */
   deleteUser(id: number, onSuccess?: () => void): void {
-    this._loading.set(true);
+    // Snapshots para revertir en caso de error
+    const prevUsers        = this._users();
+    const prevLocalCreated = this._localCreated();
+    const prevLocalDeleted = this._localDeleted();
+    const prevTotal        = this._total();
+    const prevSelected     = this._selectedUser();
+
+    // Aplicar eliminación en la UI inmediatamente
+    this._localDeleted.update(s => new Set([...s, id]));
+    this._localCreated.update(list => list.filter(u => u.id !== id));
+    this._users.update(list => list.filter(u => u.id !== id));
+    this._total.update(t => Math.max(0, t - 1));
+    if (this._selectedUser()?.id === id) this._selectedUser.set(null);
+
     this.userApi
       .deleteUser(id)
       .pipe(
         catchError(err => {
-          this._error.set(err.message);
+          // Revertir al estado anterior
+          this.logger.error('deleteUser failed, reverting', { id, err });
+          this._users.set(prevUsers);
+          this._localCreated.set(prevLocalCreated);
+          this._localDeleted.set(prevLocalDeleted);
+          this._total.set(prevTotal);
+          this._selectedUser.set(prevSelected);
           this.toast.error(err.message ?? this.translate.instant('ERROR.DELETE'));
           return EMPTY;
         }),
-        finalize(() => this._loading.set(false)),
       )
       .subscribe(() => {
-        this._localDeleted.update(s => new Set([...s, id]));
-        this._localCreated.update(list => list.filter(u => u.id !== id));
-        this._users.update(list => list.filter(u => u.id !== id));
-        this._total.update(t => Math.max(0, t - 1));
-        if (this._selectedUser()?.id === id) this._selectedUser.set(null);
-        this.logger.info('Usuario eliminado localmente', { id });
+        this.logger.info('deleteUser succeeded', { id });
         onSuccess?.();
       });
   }
 
-  toggleActive(id: number): void {
-    const user = this.findUserInState(id);
-    if (!user) return;
-    this.updateUser(id, { active: !user.active });
+  /**
+   * Activa/desactiva un usuario de forma optimista:
+   * cambia el estado en la UI de inmediato y revierte si la API falla.
+   */
+  toggleActive(id: number, onSuccess?: (user: User) => void): void {
+    const previous = this.findUserInState(id);
+    if (!previous) return;
+
+    // Snapshot de _localUpdated para revertir exactamente
+    const prevLocalUpdated = this._localUpdated();
+
+    const optimistic: User = {
+      ...previous,
+      active: !previous.active,
+      updated_at: new Date().toISOString(),
+    };
+
+    // Aplicar en la UI inmediatamente
+    this.applyUserUpdate(id, optimistic);
+
+    this.userApi
+      .updateUser(id, { active: optimistic.active })
+      .pipe(
+        catchError(err => {
+          // Revertir al estado anterior
+          this.logger.error('toggleActive failed, reverting', { id, err });
+          this._localUpdated.set(prevLocalUpdated);
+          this._localCreated.update(list => list.map(u => u.id === id ? previous : u));
+          this._users.update(list => list.map(u => u.id === id ? previous : u));
+          if (this._selectedUser()?.id === id) this._selectedUser.set(previous);
+          this.toast.error(err.message ?? this.translate.instant('ERROR.UPDATE'));
+          return EMPTY;
+        }),
+      )
+      .subscribe(() => {
+        this.logger.info('toggleActive succeeded', { id, active: optimistic.active });
+        onSuccess?.(optimistic);
+      });
   }
 
   // ── Helpers privados ───────────────────────────────────────────────────────
@@ -269,6 +320,14 @@ export class UserStoreService {
 
     this._users.set(users);
     this._total.set(response.total + this._localCreated().length - deleted.size);
+  }
+
+  /** Aplica un usuario actualizado en todos los signals de estado relevantes. */
+  private applyUserUpdate(id: number, user: User): void {
+    this._localUpdated.update(m => new Map([...m, [id, user]]));
+    this._localCreated.update(list => list.map(u => u.id === id ? user : u));
+    this._users.update(list => list.map(u => u.id === id ? user : u));
+    if (this._selectedUser()?.id === id) this._selectedUser.set(user);
   }
 
   private findUserInState(id: number): User | undefined {

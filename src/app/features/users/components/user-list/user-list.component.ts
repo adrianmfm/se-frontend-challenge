@@ -146,7 +146,7 @@ export class UserListComponent implements OnInit, OnDestroy {
       .afterClosed()
       .subscribe(confirmed => {
         if (!confirmed) return;
-        this.store.updateUser(user.id, { active: !user.active }, updated => {
+        this.store.toggleActive(user.id, updated => {
           this.toast.success(
             this.translate.instant(updated.active ? 'TOAST.ACTIVATED' : 'TOAST.DEACTIVATED'),
           );
