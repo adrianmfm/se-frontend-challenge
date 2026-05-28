@@ -6,11 +6,14 @@
   "tabWidth": 2,
   "bracketSpacing": true,
   "arrowParens": "avoid",
+  "endOfLine": "lf",
   "overrides": [
     {
       "files": "*.html",
       "options": {
-        "parser": "angular"
+        "parser": "angular",
+        "printWidth": 120,
+        "htmlWhitespaceSensitivity": "ignore"
       }
     }
   ]

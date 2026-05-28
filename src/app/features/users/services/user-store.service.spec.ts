@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
 import { PaginatedResponse, User } from '../models/user.model';
 import { UserApiService } from './user-api.service';
 import { UserStoreService } from './user-store.service';
@@ -31,8 +32,13 @@ describe('UserStoreService', () => {
 
   beforeEach(() => {
     const spy = jasmine.createSpyObj<UserApiService>('UserApiService', [
-      'getUsers', 'searchUsers', 'getUsersByRole', 'getUserById',
-      'createUser', 'updateUser', 'deleteUser',
+      'getUsers',
+      'searchUsers',
+      'getUsersByRole',
+      'getUserById',
+      'createUser',
+      'updateUser',
+      'deleteUser',
     ]);
 
     TestBed.configureTestingModule({
@@ -58,7 +64,6 @@ describe('UserStoreService', () => {
   });
 
   it('loadUsers() should populate the users signal on success', fakeAsync(() => {
-    const { of } = require('rxjs');
     const user = makeUser();
     apiService.getUsers.and.returnValue(of(makePageResponse([user])));
 
@@ -72,7 +77,6 @@ describe('UserStoreService', () => {
   }));
 
   it('loadUsers() should set error signal when API fails', fakeAsync(() => {
-    const { throwError } = require('rxjs');
     apiService.getUsers.and.returnValue(throwError(() => new Error('Network error')));
 
     store.loadUsers();
@@ -83,7 +87,6 @@ describe('UserStoreService', () => {
   }));
 
   it('deleteUser() should remove user from the list', fakeAsync(() => {
-    const { of } = require('rxjs');
     const user = makeUser();
     apiService.getUsers.and.returnValue(of(makePageResponse([user])));
     apiService.deleteUser.and.returnValue(of({ id: 1, isDeleted: true }));
@@ -98,7 +101,6 @@ describe('UserStoreService', () => {
   }));
 
   it('updateUser() should reflect the update in the users list', fakeAsync(() => {
-    const { of } = require('rxjs');
     const user = makeUser();
     apiService.getUsers.and.returnValue(of(makePageResponse([user])));
     apiService.updateUser.and.returnValue(of(makeUser({ first_name: 'Updated' })));
@@ -112,7 +114,6 @@ describe('UserStoreService', () => {
   }));
 
   it('isEmpty computed should be true when there are no users and not loading', fakeAsync(() => {
-    const { of } = require('rxjs');
     apiService.getUsers.and.returnValue(of(makePageResponse([])));
 
     store.loadUsers();

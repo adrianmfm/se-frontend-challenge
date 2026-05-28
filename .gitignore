@@ -38,3 +38,13 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+*storybook.log
+storybook-static
+
+# E2E test artifacts
+/test-results
+/playwright-report
+
+# Generated docs script output (keep the PDF itself)
+/documentation.json

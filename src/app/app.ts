@@ -36,7 +36,11 @@ export class App implements OnInit {
   }
 
   toggleDarkMode(): void {
-    this.isDarkMode() ? this.disableDark() : this.enableDark();
+    if (this.isDarkMode()) {
+      this.disableDark();
+    } else {
+      this.enableDark();
+    }
   }
 
   private enableDark(): void {

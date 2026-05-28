@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { LoggerService } from '../../../core/services/logger.service';
@@ -16,15 +16,11 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class UserApiService {
-  constructor(
-    private readonly http: HttpClient,
-    private readonly logger: LoggerService,
-  ) {}
+  private readonly http = inject(HttpClient);
+  private readonly logger = inject(LoggerService);
 
   getUsers(params: GetUsersParams): Observable<PaginatedResponse<User>> {
-    const httpParams = new HttpParams()
-      .set('limit', params.limit)
-      .set('skip', params.skip);
+    const httpParams = new HttpParams().set('limit', params.limit).set('skip', params.skip);
 
     return this.http.get<DummyJsonUsersResponse>('/users', { params: httpParams }).pipe(
       tap(r => this.logger.debug('getUsers response', { total: r.total, count: r.users.length })),
@@ -108,8 +104,8 @@ export class UserApiService {
   }
 
   deleteUser(id: number): Observable<{ id: number; isDeleted: boolean }> {
-    return this.http.delete<{ id: number; isDeleted: boolean }>(`/users/${id}`).pipe(
-      tap(() => this.logger.debug('deleteUser', { id })),
-    );
+    return this.http
+      .delete<{ id: number; isDeleted: boolean }>(`/users/${id}`)
+      .pipe(tap(() => this.logger.debug('deleteUser', { id })));
   }
 }

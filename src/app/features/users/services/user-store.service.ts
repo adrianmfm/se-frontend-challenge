@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { EMPTY } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
@@ -48,15 +48,15 @@ export class UserStoreService {
   readonly activeFilter = this._activeFilter.asReadonly();
   readonly selectedUser = this._selectedUser.asReadonly();
 
-  readonly isEmpty = computed(() => !this._loading() && this._users().length === 0 && !this._error());
+  readonly isEmpty = computed(
+    () => !this._loading() && this._users().length === 0 && !this._error(),
+  );
   readonly hasError = computed(() => !this._loading() && this._error() !== null);
 
-  constructor(
-    private readonly userApi: UserApiService,
-    private readonly logger: LoggerService,
-    private readonly toast: ToastService,
-    private readonly translate: TranslateService,
-  ) {}
+  private readonly userApi = inject(UserApiService);
+  private readonly logger = inject(LoggerService);
+  private readonly toast = inject(ToastService);
+  private readonly translate = inject(TranslateService);
 
   // ── Acciones de consulta ───────────────────────────────────────────────────
 
@@ -209,8 +209,8 @@ export class UserStoreService {
 
         // Persistir localmente para sobrevivir recargas de la API
         this._localUpdated.update(m => new Map([...m, [id, updated]]));
-        this._localCreated.update(list => list.map(u => u.id === id ? updated : u));
-        this._users.update(list => list.map(u => u.id === id ? updated : u));
+        this._localCreated.update(list => list.map(u => (u.id === id ? updated : u)));
+        this._users.update(list => list.map(u => (u.id === id ? updated : u)));
         if (this._selectedUser()?.id === id) this._selectedUser.set(updated);
 
         this.logger.info('Usuario actualizado localmente', updated);
@@ -224,11 +224,11 @@ export class UserStoreService {
    */
   deleteUser(id: number, onSuccess?: () => void): void {
     // Snapshots para revertir en caso de error
-    const prevUsers        = this._users();
+    const prevUsers = this._users();
     const prevLocalCreated = this._localCreated();
     const prevLocalDeleted = this._localDeleted();
-    const prevTotal        = this._total();
-    const prevSelected     = this._selectedUser();
+    const prevTotal = this._total();
+    const prevSelected = this._selectedUser();
 
     // Aplicar eliminación en la UI inmediatamente
     this._localDeleted.update(s => new Set([...s, id]));
@@ -285,8 +285,8 @@ export class UserStoreService {
           // Revertir al estado anterior
           this.logger.error('toggleActive failed, reverting', { id, err });
           this._localUpdated.set(prevLocalUpdated);
-          this._localCreated.update(list => list.map(u => u.id === id ? previous : u));
-          this._users.update(list => list.map(u => u.id === id ? previous : u));
+          this._localCreated.update(list => list.map(u => (u.id === id ? previous : u)));
+          this._users.update(list => list.map(u => (u.id === id ? previous : u)));
           if (this._selectedUser()?.id === id) this._selectedUser.set(previous);
           this.toast.error(err.message ?? this.translate.instant('ERROR.UPDATE'));
           return EMPTY;
@@ -304,9 +304,7 @@ export class UserStoreService {
     const deleted = this._localDeleted();
     const updates = this._localUpdated();
 
-    let users = response.data
-      .filter(u => !deleted.has(u.id))
-      .map(u => updates.get(u.id) ?? u);
+    let users = response.data.filter(u => !deleted.has(u.id)).map(u => updates.get(u.id) ?? u);
 
     // Incluir creados localmente en la primera página sin búsqueda ni filtro de rol
     if (this._page() === 0 && !this._search() && !this._roleFilter()) {
@@ -325,8 +323,8 @@ export class UserStoreService {
   /** Aplica un usuario actualizado en todos los signals de estado relevantes. */
   private applyUserUpdate(id: number, user: User): void {
     this._localUpdated.update(m => new Map([...m, [id, user]]));
-    this._localCreated.update(list => list.map(u => u.id === id ? user : u));
-    this._users.update(list => list.map(u => u.id === id ? user : u));
+    this._localCreated.update(list => list.map(u => (u.id === id ? user : u)));
+    this._users.update(list => list.map(u => (u.id === id ? user : u)));
     if (this._selectedUser()?.id === id) this._selectedUser.set(user);
   }
 

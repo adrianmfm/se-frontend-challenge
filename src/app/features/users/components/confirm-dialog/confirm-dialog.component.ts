@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -40,17 +40,19 @@ export interface ConfirmDialogData {
       </button>
     </mat-dialog-actions>
   `,
-  styles: [`
-    .warn-icon {
-      vertical-align: middle;
-      margin-right: 8px;
-      color: #f44336;
-    }
-    mat-dialog-content p {
-      margin: 0;
-    }
-  `],
+  styles: [
+    `
+      .warn-icon {
+        vertical-align: middle;
+        margin-right: 8px;
+        color: #f44336;
+      }
+      mat-dialog-content p {
+        margin: 0;
+      }
+    `,
+  ],
 })
 export class ConfirmDialogComponent {
-  constructor(@Inject(MAT_DIALOG_DATA) readonly data: ConfirmDialogData) {}
+  readonly data = inject<ConfirmDialogData>(MAT_DIALOG_DATA);
 }
