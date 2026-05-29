@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, effect, inject } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -63,10 +63,27 @@ export class UserFormComponent implements OnInit, OnDestroy {
   isEditMode = false;
   userId: number | null = null;
 
+  constructor() {
+    // Precarga los datos del usuario cuando la señal se resuelve (edición)
+    effect(() => {
+      const user = this.store.selectedUser();
+      if (user && this.isEditMode) {
+        this.form.patchValue({
+          first_name: user.first_name,
+          last_name: user.last_name,
+          username: user.username,
+          email: user.email,
+          role: user.role,
+          active: user.active,
+        });
+      }
+    });
+  }
+
   get roleOptions(): { label: string; value: UserRole }[] {
     return [
       { label: this.translate.instant('ROLES.ADMIN'), value: 'admin' },
-      { label: this.translate.instant('ROLES.USER'),  value: 'user' },
+      { label: this.translate.instant('ROLES.USER'), value: 'user' },
       { label: this.translate.instant('ROLES.GUEST'), value: 'guest' },
     ];
   }
@@ -89,27 +106,11 @@ export class UserFormComponent implements OnInit, OnDestroy {
       this.isEditMode = true;
       this.userId = Number(idParam);
       this.store.loadUserById(this.userId);
-      // Esperar un tick para que la señal se actualice
-      setTimeout(() => this.patchFormFromStore(), 0);
     }
   }
 
   ngOnDestroy(): void {
     this.store.clearSelectedUser();
-  }
-
-  private patchFormFromStore(): void {
-    const user = this.store.selectedUser();
-    if (user) {
-      this.form.patchValue({
-        first_name: user.first_name,
-        last_name: user.last_name,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        active: user.active,
-      });
-    }
   }
 
   onSubmit(): void {
