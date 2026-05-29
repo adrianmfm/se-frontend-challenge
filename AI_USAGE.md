@@ -100,4 +100,4 @@ Estructuré los prompts en tres capas:
 2. **Capa de restricciones**: especifiqué restricciones explícitas — "sin NgRx", "usar `HttpInterceptorFn` no interceptores de clase", "mapear `firstName` de DummyJSON a `first_name`", "valor por defecto de `active` a `true`".
 3. **Capa de output**: solicité nombres de archivo específicos y pedí el contenido completo del archivo, no fragmentos, para poder revisar la implementación completa.
 
-Iteré enviando los errores del compilador de vuelta a la conversación y pidiendo correcciones específicas en lugar de regenerar archivos enteros. Escribí a mano el diseño del overlay en memoria y la estructura de rutas con guards — estas fueron decisiones arquitectónicas sobre las que quería control total.
+Iteré enviando los errores del compilador de vuelta a la conversación y pidiendo correcciones específicas en lugar de regenerar archivos enteros.

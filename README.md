@@ -4,6 +4,22 @@ A Single Page Application for user management built with **Angular 21**, **Angul
 
 ---
 
+## Screenshots
+
+| Lista de usuarios | Búsqueda en tiempo real |
+|:-----------------:|:-----------------------:|
+| ![Lista de usuarios](screenshots/01-user-list.png) | ![Búsqueda](screenshots/02-user-list-search.png) |
+
+| Detalle de usuario | Editar usuario |
+|:-----------------:|:--------------:|
+| ![Detalle](screenshots/03-user-detail.png) | ![Editar](screenshots/05-user-edit.png) |
+
+| Crear usuario | Modo oscuro |
+|:-------------:|:-----------:|
+| ![Crear](screenshots/04-user-create.png) | ![Modo oscuro](screenshots/06-dark-mode.png) |
+
+---
+
 ## Getting started
 
 ### Prerequisites
