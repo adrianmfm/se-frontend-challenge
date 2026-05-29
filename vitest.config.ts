@@ -5,7 +5,10 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['src/test-setup.ts'],
-    include: ['src/**/*.spec.ts'],
-    exclude: ['src/app/app.spec.ts'],
+    include: [
+      'src/app/core/**/*.spec.ts',
+      'src/app/features/**/*.spec.ts',
+      'src/app/shared/**/*.spec.ts',
+    ],
   },
 });
