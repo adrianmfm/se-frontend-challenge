@@ -12,6 +12,7 @@ import {
   UpdateUserDto,
   User,
   mapDummyJsonUser,
+  toApiRole,
 } from '../models/user.model';
 
 @Injectable({ providedIn: 'root' })
@@ -53,7 +54,7 @@ export class UserApiService {
   getUsersByRole(role: string, params: GetUsersParams): Observable<PaginatedResponse<User>> {
     const httpParams = new HttpParams()
       .set('key', 'role')
-      .set('value', role)
+      .set('value', toApiRole(role as 'admin' | 'user' | 'guest' | '')) // 'guest' → 'moderator'
       .set('limit', params.limit)
       .set('skip', params.skip);
 

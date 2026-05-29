@@ -83,3 +83,9 @@ function normalizeRole(raw: string): UserRole {
   if (raw === 'moderator') return 'guest';
   return 'user';
 }
+
+/** Maps our internal role back to the value DummyJSON expects in filter queries. */
+export function toApiRole(role: UserRole | ''): string {
+  if (role === 'guest') return 'moderator';
+  return role;
+}
