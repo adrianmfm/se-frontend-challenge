@@ -191,6 +191,24 @@ export class UserStoreService {
   }
 
   updateUser(id: number, dto: UpdateUserDto, onSuccess?: (user: User) => void): void {
+    const applyUpdate = () => {
+      const existing = this.findUserInState(id);
+      if (!existing) return;
+      const updated: User = { ...existing, ...dto, updated_at: new Date().toISOString() };
+      this._localUpdated.update(m => new Map([...m, [id, updated]]));
+      this._localCreated.update(list => list.map(u => (u.id === id ? updated : u)));
+      this._users.update(list => list.map(u => (u.id === id ? updated : u)));
+      if (this._selectedUser()?.id === id) this._selectedUser.set(updated);
+      this.logger.info('Usuario actualizado localmente', updated);
+      onSuccess?.(updated);
+    };
+
+    // Usuarios locales (ID negativo) no existen en DummyJSON — solo actualizar el estado
+    if (id < 0) {
+      applyUpdate();
+      return;
+    }
+
     this._loading.set(true);
     this.userApi
       .updateUser(id, dto)
@@ -202,20 +220,7 @@ export class UserStoreService {
         }),
         finalize(() => this._loading.set(false)),
       )
-      .subscribe(() => {
-        const existing = this.findUserInState(id);
-        if (!existing) return;
-        const updated: User = { ...existing, ...dto, updated_at: new Date().toISOString() };
-
-        // Persistir localmente para sobrevivir recargas de la API
-        this._localUpdated.update(m => new Map([...m, [id, updated]]));
-        this._localCreated.update(list => list.map(u => (u.id === id ? updated : u)));
-        this._users.update(list => list.map(u => (u.id === id ? updated : u)));
-        if (this._selectedUser()?.id === id) this._selectedUser.set(updated);
-
-        this.logger.info('Usuario actualizado localmente', updated);
-        onSuccess?.(updated);
-      });
+      .subscribe(() => applyUpdate());
   }
 
   /**
@@ -223,6 +228,17 @@ export class UserStoreService {
    * lo quita de la UI de inmediato y revierte si la API falla.
    */
   deleteUser(id: number, onSuccess?: () => void): void {
+    // Usuario local (ID negativo) — no existe en DummyJSON, solo limpiar el estado
+    if (id < 0) {
+      this._localCreated.update(list => list.filter(u => u.id !== id));
+      this._users.update(list => list.filter(u => u.id !== id));
+      this._total.update(t => Math.max(0, t - 1));
+      if (this._selectedUser()?.id === id) this._selectedUser.set(null);
+      this.logger.info('deleteUser (local) succeeded', { id });
+      onSuccess?.();
+      return;
+    }
+
     // Snapshots para revertir en caso de error
     const prevUsers = this._users();
     const prevLocalCreated = this._localCreated();
@@ -266,14 +282,22 @@ export class UserStoreService {
     const previous = this.findUserInState(id);
     if (!previous) return;
 
-    // Snapshot de _localUpdated para revertir exactamente
-    const prevLocalUpdated = this._localUpdated();
-
     const optimistic: User = {
       ...previous,
       active: !previous.active,
       updated_at: new Date().toISOString(),
     };
+
+    // Usuario local (ID negativo) — no existe en DummyJSON, solo actualizar el estado
+    if (id < 0) {
+      this.applyUserUpdate(id, optimistic);
+      this.logger.info('toggleActive (local) succeeded', { id, active: optimistic.active });
+      onSuccess?.(optimistic);
+      return;
+    }
+
+    // Snapshot de _localUpdated para revertir exactamente
+    const prevLocalUpdated = this._localUpdated();
 
     // Aplicar en la UI inmediatamente
     this.applyUserUpdate(id, optimistic);
