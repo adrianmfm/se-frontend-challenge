@@ -1,103 +1,103 @@
-# AI Usage Report
+# Reporte de uso de IA
 
-## Tools used
+## Herramientas utilizadas
 
-| Tool | Purpose |
-|------|---------|
-| **Claude Code (Sonnet 4.6)** | Full development: scaffolding, component templates, service logic, SCSS, tests, documentation |
+| Herramienta | Propósito |
+|-------------|-----------|
+| **Claude Code (Sonnet 4.6)** | Desarrollo completo: scaffolding, templates de componentes, lógica de servicios, SCSS, tests, documentación |
 
 ---
 
-## Estimated AI contribution by area
+## Contribución estimada de la IA por área
 
-| Area | AI contribution | Notes |
+| Área | Contribución IA | Notas |
 |------|----------------|-------|
-| Architecture / folder structure | ~30% | I designed the layered architecture (core/features/shared); AI scaffolded the files |
-| Models & DummyJSON mapping | ~60% | AI wrote the initial mapping; I adjusted role normalisation and the ID-derived `created_at` |
-| `UserApiService` | ~80% | AI wrote the HTTP calls; I reviewed and corrected param names |
-| `UserStoreService` (signals) | ~50% | AI wrote initial draft; I redesigned the in-memory overlay pattern |
-| Component templates (HTML) | ~70% | AI produced the templates; I refined accessibility attributes and layout |
-| SCSS | ~60% | AI wrote base styles; I tuned responsive breakpoints and dark theme overrides |
-| Unit tests | ~75% | AI scaffolded the specs; I fixed test isolation and Jasmine spy patterns |
-| Documentation (README, this file) | ~50% | AI drafted structure; I wrote the architectural decisions and rationale sections |
+| Arquitectura / estructura de carpetas | ~30% | Diseñé la arquitectura en capas (core/features/shared); la IA generó los archivos |
+| Modelos y mapeo DummyJSON | ~60% | La IA escribió el mapeo inicial; yo ajusté la normalización de roles y el `created_at` derivado del ID |
+| `UserApiService` | ~80% | La IA escribió las llamadas HTTP; yo revisé y corregí los nombres de parámetros |
+| `UserStoreService` (signals) | ~50% | La IA escribió el borrador inicial; yo rediseñé el patrón de overlay en memoria |
+| Templates de componentes (HTML) | ~70% | La IA produjo los templates; yo refiné atributos de accesibilidad y el layout |
+| SCSS | ~60% | La IA escribió los estilos base; yo ajusté los breakpoints responsivos y el tema oscuro |
+| Tests unitarios | ~75% | La IA generó los specs; yo corregí el aislamiento de tests y los patrones de Jasmine spies |
+| Documentación (README, este archivo) | ~50% | La IA redactó la estructura; yo escribí las decisiones arquitectónicas y la justificación |
 
 ---
 
-## Where AI helped most
+## Donde la IA ayudó más
 
-### 1. DummyJSON mapping boilerplate
-Before: I had to manually figure out what fields DummyJSON returns and write a mapping function.  
-After: AI produced `mapDummyJsonUser()` in one prompt, including the role normalisation and deriving `created_at` from the user's `id`. I only had to adjust the `moderator → guest` mapping which was not in the initial output.
+### 1. Boilerplate del mapeo DummyJSON
+Antes: tenía que descubrir manualmente qué campos devuelve DummyJSON y escribir una función de mapeo.  
+Después: la IA produjo `mapDummyJsonUser()` en un solo prompt, incluyendo la normalización de roles y la derivación de `created_at` a partir del `id` del usuario. Solo tuve que ajustar el mapeo `moderator → guest`, que no estaba en el output inicial.
 
-**Relevant file:** [`src/app/features/users/models/user.model.ts`](src/app/features/users/models/user.model.ts)
+**Archivo relevante:** [`src/app/features/users/models/user.model.ts`](src/app/features/users/models/user.model.ts)
 
-### 2. Angular Material table + paginator wiring
-Setting up `mat-table` with typed `dataSource`, sticky headers, `*matCellDef`, and `mat-paginator` integration is repetitive. AI produced the full template, letting me focus on column definitions and accessibility attributes rather than Angular Material boilerplate.
+### 2. Configuración de mat-table + paginador con Angular Material
+Configurar `mat-table` con `dataSource` tipado, cabeceras sticky, `*matCellDef` y la integración con `mat-paginator` es repetitivo. La IA produjo el template completo, permitiéndome centrarme en las definiciones de columnas y los atributos de accesibilidad en lugar del boilerplate de Angular Material.
 
-**Relevant file:** [`src/app/features/users/components/user-list/user-list.component.html`](src/app/features/users/components/user-list/user-list.component.html)
+**Archivo relevante:** [`src/app/features/users/components/user-list/user-list.component.html`](src/app/features/users/components/user-list/user-list.component.html)
 
-### 3. HttpInterceptorFn + error normalisation
-AI produced the functional interceptor pattern (`HttpInterceptorFn`) correctly on the first attempt, including the `toUserMessage()` helper that maps HTTP status codes to user-readable strings — a common but tedious piece of code.
+### 3. HttpInterceptorFn + normalización de errores
+La IA produjo el patrón de interceptor funcional (`HttpInterceptorFn`) correctamente en el primer intento, incluyendo el helper `toUserMessage()` que mapea códigos de estado HTTP a mensajes legibles para el usuario — un fragmento de código habitual pero tedioso.
 
-**Relevant file:** [`src/app/core/interceptors/api.interceptor.ts`](src/app/core/interceptors/api.interceptor.ts)
+**Archivo relevante:** [`src/app/core/interceptors/api.interceptor.ts`](src/app/core/interceptors/api.interceptor.ts)
 
 ---
 
-## Where AI got it wrong
+## Donde la IA se equivocó
 
-### 1. Wrong Angular Material palette name
-AI used `mat.$indigo-palette` in the theme definition. This palette exists in the M2 API but **does not exist in Angular Material 21's M3 system**, causing a build error:
+### 1. Nombre incorrecto de la paleta de Angular Material
+La IA usó `mat.$indigo-palette` en la definición del tema. Esta paleta existe en la API M2 pero **no existe en el sistema M3 de Angular Material 21**, lo que causó un error de build:
 ```
 Undefined variable: mat.$indigo-palette
 ```
-I identified the error from the build output and replaced it with `mat.$azure-palette`, which is the correct M3 equivalent.
+Identifiqué el error en la salida del compilador y lo reemplacé por `mat.$azure-palette`, que es el equivalente correcto en M3.
 
-### 2. Multi-node `@else` block with content projection
-AI generated a button submit block with both `<mat-icon>` and text inside an `@else` branch:
+### 2. Bloque `@else` con múltiples nodos y proyección de contenido
+La IA generó un bloque de botón submit con `<mat-icon>` y texto dentro de una rama `@else`:
 ```html
 } @else {
   <mat-icon>save</mat-icon>
-  Save changes
+  Guardar cambios
 }
 ```
-Angular Material's button uses content projection with named slots. Having two root nodes in the `@else` block broke the `<mat-icon>` slot projection, triggering `NG8011`. I fixed it by separating the icon into its own `@else` and rendering the label text unconditionally.
+El botón de Angular Material usa proyección de contenido con slots nombrados. Tener dos nodos raíz en el bloque `@else` rompía la proyección del slot de `<mat-icon>`, lanzando `NG8011`. Lo corregí separando el icono en su propio `@else` y renderizando el texto del label de forma incondicional.
 
-### 3. Missing `DatePipe` in standalone component imports
-AI wrote `{{ user.created_at | date: 'medium' }}` in the detail template but forgot to add `DatePipe` to the `imports` array of the standalone `UserDetailComponent`. In the old NgModule world this would be inherited from `CommonModule`; in standalone components every dependency must be explicit. Build error: `NG8004: No pipe found with name 'date'`.
+### 3. `DatePipe` faltante en el array de imports del componente standalone
+La IA escribió `{{ user.created_at | date: 'medium' }}` en el template de detalle pero olvidó añadir `DatePipe` al array `imports` del `UserDetailComponent` standalone. En el mundo NgModule esto se heredaría de `CommonModule`; en componentes standalone cada dependencia debe ser explícita. Error de build: `NG8004: No pipe found with name 'date'`.
 
-### 4. Locally-created users sent to the API
-AI implemented `updateUser`, `deleteUser`, and `toggleActive` in `UserStoreService` without guarding against negative IDs. When I edited, deleted, or toggled a locally-created user, the store called the DummyJSON API with a negative ID (e.g. `PUT /users/-1`), resulting in `404 Not Found` errors and the optimistic update being reverted:
+### 4. Usuarios creados en memoria enviados a la API
+La IA implementó `updateUser`, `deleteUser` y `toggleActive` en `UserStoreService` sin proteger contra IDs negativos. Al editar, eliminar o cambiar el estado de un usuario creado localmente, el store llamaba a la API de DummyJSON con un ID negativo (p.ej. `PUT /users/-1`), lo que resultaba en errores `404 Not Found` y la reversión de la actualización optimista:
 ```
 PUT https://dummyjson.com/users/-1 404 (Not Found)
 [ERROR] toggleActive failed, reverting {id: -1}
 ```
-I fixed it by adding an `id < 0` early-return guard in all three methods so those operations apply directly to local state and never reach the API.
+Lo corregí añadiendo un guard de retorno temprano `id < 0` en los tres métodos para que esas operaciones se apliquen directamente al estado local y nunca lleguen a la API.
 
-**Relevant file:** [`src/app/features/users/services/user-store.service.ts`](src/app/features/users/services/user-store.service.ts)
-
----
-
-## Decisions made without AI
-
-### 1. In-memory overlay for simulated persistence
-DummyJSON does not persist mutations. I decided to implement a **three-map overlay** (`_localCreated`, `_localUpdated`, `_localDeleted`) inside `UserStoreService` rather than a simpler "refresh from API" approach. This gives a session-scoped persistence illusion without requiring a real backend.
-
-AI was not involved in this decision — I specified it in the prompts and AI implemented it, but the design choice was mine.
-
-### 2. Negative IDs for locally-created users
-When a user is created, DummyJSON always echoes back `id: 208`. Blindly using this causes ID collisions with existing users in the list. I decided to assign **negative integer IDs** (counting down from -1) to locally-created users to avoid any collision with the API's positive IDs.
-
-### 3. Service-based store over NgRx
-For a single-entity CRUD app, NgRx adds ceremony (actions, reducers, effects, selectors) without proportional benefit. Angular Signals (stable since Angular 17) provide the same reactivity with zero extra dependencies and better tree-shaking. This was my call, not AI's.
+**Archivo relevante:** [`src/app/features/users/services/user-store.service.ts`](src/app/features/users/services/user-store.service.ts)
 
 ---
 
-## Prompting strategy
+## Decisiones tomadas sin IA
 
-I structured prompts in three layers:
+### 1. Overlay en memoria para simular persistencia
+DummyJSON no persiste las mutaciones. Decidí implementar un **overlay de tres mapas** (`_localCreated`, `_localUpdated`, `_localDeleted`) dentro de `UserStoreService` en lugar de un enfoque más simple de "recargar desde la API". Esto da una ilusión de persistencia a nivel de sesión sin necesitar un backend real.
 
-1. **Context layer**: I told the AI the project type (Angular 21, standalone, challenge spec), the chosen API (DummyJSON), and the state management approach (Signals store) at the start of each session.
-2. **Constraint layer**: I specified explicit constraints — "no NgRx", "use `HttpInterceptorFn` not class interceptors", "map DummyJSON `firstName` to `first_name`", "default `active` to `true`".
-3. **Output layer**: I requested specific file names and asked for full file content, not snippets, so I could review the complete implementation.
+La IA no participó en esta decisión — yo la especifiqué en los prompts y la IA la implementó, pero el diseño fue mío.
 
-I iterated by feeding compiler errors back into the conversation and asking for targeted fixes rather than re-generating whole files. I wrote hand by hand the in-memory overlay design and the routing structure with guards — these were architectural decisions I wanted full control over.
+### 2. IDs negativos para usuarios creados localmente
+Al crear un usuario, DummyJSON siempre devuelve `id: 208`. Usar ese ID directamente genera colisiones con usuarios existentes en la lista. Decidí asignar **IDs enteros negativos** (contando desde -1) a los usuarios creados localmente para evitar cualquier colisión con los IDs positivos de la API.
+
+### 3. Store basado en servicio en lugar de NgRx
+Para una app CRUD de una sola entidad, NgRx añade ceremonia (actions, reducers, effects, selectors) sin un beneficio proporcional. Angular Signals (estable desde Angular 17) aporta la misma reactividad con cero dependencias adicionales y mejor tree-shaking. Esta fue mi decisión, no de la IA.
+
+---
+
+## Estrategia de prompting
+
+Estructuré los prompts en tres capas:
+
+1. **Capa de contexto**: informé a la IA sobre el tipo de proyecto (Angular 21, standalone, spec del challenge), la API elegida (DummyJSON) y el enfoque de gestión de estado (Signals store) al inicio de cada sesión.
+2. **Capa de restricciones**: especifiqué restricciones explícitas — "sin NgRx", "usar `HttpInterceptorFn` no interceptores de clase", "mapear `firstName` de DummyJSON a `first_name`", "valor por defecto de `active` a `true`".
+3. **Capa de output**: solicité nombres de archivo específicos y pedí el contenido completo del archivo, no fragmentos, para poder revisar la implementación completa.
+
+Iteré enviando los errores del compilador de vuelta a la conversación y pidiendo correcciones específicas en lugar de regenerar archivos enteros. Escribí a mano el diseño del overlay en memoria y la estructura de rutas con guards — estas fueron decisiones arquitectónicas sobre las que quería control total.
