@@ -144,7 +144,9 @@ src/app/
 ## Running tests
 
 ```bash
-ng test
+npm test
+# or in watch mode:
+npm run test:watch
 ```
 
 Key test files:
