@@ -65,6 +65,16 @@ Angular Material's button uses content projection with named slots. Having two r
 ### 3. Missing `DatePipe` in standalone component imports
 AI wrote `{{ user.created_at | date: 'medium' }}` in the detail template but forgot to add `DatePipe` to the `imports` array of the standalone `UserDetailComponent`. In the old NgModule world this would be inherited from `CommonModule`; in standalone components every dependency must be explicit. Build error: `NG8004: No pipe found with name 'date'`.
 
+### 4. Locally-created users sent to the API
+AI implemented `updateUser`, `deleteUser`, and `toggleActive` in `UserStoreService` without guarding against negative IDs. When I edited, deleted, or toggled a locally-created user, the store called the DummyJSON API with a negative ID (e.g. `PUT /users/-1`), resulting in `404 Not Found` errors and the optimistic update being reverted:
+```
+PUT https://dummyjson.com/users/-1 404 (Not Found)
+[ERROR] toggleActive failed, reverting {id: -1}
+```
+I fixed it by adding an `id < 0` early-return guard in all three methods so those operations apply directly to local state and never reach the API.
+
+**Relevant file:** [`src/app/features/users/services/user-store.service.ts`](src/app/features/users/services/user-store.service.ts)
+
 ---
 
 ## Decisions made without AI
